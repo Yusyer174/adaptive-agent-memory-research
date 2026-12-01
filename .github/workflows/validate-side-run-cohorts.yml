@@ -1,0 +1,26 @@
+name: Pinned public cohort recheck
+on:
+  push:
+    branches: [validation/side-run-cohorts-261]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 33b17d5a3ebb02527c69a26202bd9c846f9ac7c0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm source revision
+        run: |
+          test "$(git rev-parse HEAD)" = "33b17d5a3ebb02527c69a26202bd9c846f9ac7c0"
+          test -z "$(git status --porcelain)"
+          node --version
+      - name: Verify published cohort reference
+        run: |
+          node --check data/contrib/Yusyer174-side-run-cohorts-2026-11/recheck.mjs
+          node data/contrib/Yusyer174-side-run-cohorts-2026-11/recheck.mjs --verify
+          test -z "$(git status --porcelain)"
